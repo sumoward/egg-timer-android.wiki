@@ -11,6 +11,8 @@ Part of Brian Ward's open learning lab at **[sumoward.github.io](https://sumowar
 - **[Architecture](Architecture)** — Jetpack Compose UI, `TimerService` foreground service, `TimerStore`, `TimerBootReceiver`, `AlarmPlayback`, and Mermaid flow diagram
 - **[Usage and FAQ](Usage-and-FAQ)** — Cooking presets (6 / 8 / 11 min + 2-min ice bath), permissions, reboot recovery, and known emulator audio limitations
 
+- **[AI & Agent Lessons Learned](AI-Lessons-Learned)** — Monotonic countdowns across reboots, foreground service lifecycle, and cross-platform parity with Chrome
+
 ## What Was Explored Here
 
 - Running a monotonic countdown that ignores wall-clock adjustments while Android stays awake
