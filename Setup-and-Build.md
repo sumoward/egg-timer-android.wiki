@@ -1,37 +1,18 @@
 # Setup and Build
 
-## Prerequisites
-
-- **JDK 17** (CI uses Temurin 17)
-- **Android SDK Platform 35** (`compileSdk = 35`, `targetSdk = 35`, `minSdk = 26` / Android 8.0+)
-- **Android SDK Build Tools 34.0.0**
-- Set `ANDROID_HOME` to your SDK directory or open the repository in Android Studio.
-
-## Build, Test, and Lint
+Install JDK 17, Android SDK Platform 35 and Build Tools 34.0.0. Set `ANDROID_HOME` or open the repository in Android Studio. The app runs on Android 8.0 (API 26) or later.
 
 ```sh
 ./gradlew --init-script .github/maven-central-mirror.init.gradle testDebugUnitTest assembleDebug lint
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-You can also transfer `app/build/outputs/apk/debug/app-debug.apk` to an Android 8.0+ device and install it directly.
+The tagged `v*` release workflow publishes a **debug** APK to GitHub Releases when run successfully; the command above builds one independently. An APK built with a different debug signing key cannot update an existing install.
 
-### Fast Debug-Only Alarm Testing
+## Shorten a manual test
 
-In **debug APK** builds only, you can override the duration of *new* countdowns to 5 seconds via ADB without affecting an already-running timer:
+In the debug APK only, this changes *new* countdowns to five seconds. It does not change an already-running timer. Pass `0` instead of `5` to restore the normal durations.
 
 ```sh
 adb shell am start --activity-single-top -n com.sumoward.eggtimer/.MainActivity --ei debug_timer_seconds 5
 ```
-
-Restore normal preset durations:
-
-```sh
-adb shell am start --activity-single-top -n com.sumoward.eggtimer/.MainActivity --ei debug_timer_seconds 0
-```
-
-## Continuous Integration
-
-`.github/workflows/android.yml` (**Android checks**) runs on pushes to `main` and all pull requests on `ubuntu-24.04`:
-- Sets up Temurin JDK 17 and Android SDK Platform 35 + Build Tools 34.0.0
-- Executes `./gradlew --no-daemon --init-script .github/maven-central-mirror.init.gradle testDebugUnitTest assembleDebug lint`

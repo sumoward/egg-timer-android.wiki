@@ -1,19 +1,11 @@
-# AI & Agent Lessons Learned (Egg Timer for Android)
+# AI Lessons Learned — Egg Timer for Android
 
-This page records what we learned about working with AI and autonomous coding agents while building **Egg Timer for Android** (`sumoward/egg-timer-android`).
+## The next system alarm is not a private app timer
 
-## How AI & Agents Interacted with Android Foreground Services & Compose
+[Devin Review on PR #1](https://github.com/sumoward/egg-timer-android/pull/1) found that `setAlarmClock` made the egg timer the system's next alarm and displaced an existing Do Not Disturb cutoff. The agent switched to an exact elapsed-realtime alarm. Testing the countdown alone would not have exposed the system-wide interaction.
 
-- **Monotonic clock vs. wall-clock persistence needs clear separation:** Using elapsed-realtime monotonic math while awake and persisting recovery state in `TimerStore` + `TimerBootReceiver` across restarts and reboots prevented subtle drift bugs when wall-clock time shifts.
-- **ADB quick-test mode accelerates agent verification:** Exposing a short-duration test mode lets developers and agents verify the full boil → alarm → 2-minute ice-bath transition in seconds instead of waiting 6–11 real minutes.
-- **Reusing proven assets across platforms keeps UX consistent:** Sharing the MIT-licensed three-note bell audio and exact 6 / 8 / 11 + 2-minute presets from `egg-timer-chrome` ensured identical behavior across desktop and mobile.
+## CI and emulators expose different problems
 
-## Verification Boundaries
+The build PR records Maven Central rate limiting on CI runners, which prompted the mirror init script used by the Android check. Unit tests, lint and a debug build do not test audible alarms. The debug-only duration override shortened manual feedback; comparison with the stock Clock app showed the same premature silence on the same emulators. That made the emulator audio result inconclusive, not a pass on physical phones.
 
-- **Gradle build/unit/lint vs. real device alarm audio:** State persistence and countdown logic verify cleanly on the JVM, while Android's alarm volume stream, Doze-mode wakeups, and emulator audio quirks require real-device verification.
-
-## Practical Takeaways
-
-- **Always build a fast-forward or short-duration test mode for timers:** Real-time waits slow down both manual and automated end-to-end checks.
-- **Treat reboot and process-death recovery as core requirements:** Persist timer deadlines immediately on state transitions, not on `onDestroy`.
-- **Keep sibling-platform presets in sync:** Shared constants and assets make cross-platform apps feel cohesive.
+[Release PR #3](https://github.com/sumoward/egg-timer-android/pull/3) review flagged signatures and debug-only timer controls in a distributed APK. The tagged workflow publishes a debug APK, not a production-signed upgrade.
